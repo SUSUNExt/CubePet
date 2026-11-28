@@ -173,6 +173,7 @@ final class MacBookPetApp: NSObject, NSApplicationDelegate, NSSharingServiceDele
         let petMenuWindowController = PetMenuWindowController(
             progressStore: progressStore,
             inventoryStore: inventoryStore,
+            appearanceSettings: appearanceSettings,
             languageSettings: languageSettings,
             useFood: { [weak self] item in
                 self?.useInventoryFood(item) == true

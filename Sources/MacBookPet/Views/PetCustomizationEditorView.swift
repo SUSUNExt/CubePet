@@ -1011,6 +1011,10 @@ struct PetCustomizationEditorView: View {
                 .scaledToFit()
                 .foregroundStyle(.brown)
                 .padding(12)
+        case .pig:
+            Image(systemName: "photo")
+                .font(.system(size: 24))
+                .foregroundStyle(.secondary)
         }
     }
 
@@ -1208,6 +1212,8 @@ struct PetCustomizationEditorView: View {
             return .white
         case .dog:
             return .black
+        case .pig:
+            return .brown
         }
     }
 

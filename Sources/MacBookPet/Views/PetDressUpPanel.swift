@@ -5,6 +5,9 @@ struct PetDressUpPanel: View {
     let pet: PetDefinition
     let skin: PetSkinDefinition
     @ObservedObject var inventoryStore: PetInventoryStore
+    let isCurrentSkin: Bool
+    let isSkinUnlocked: Bool
+    let useSkin: () -> Void
     let dismiss: () -> Void
 
     @State private var selectedCategory: PetDecorationCategory = .neck
@@ -13,13 +16,17 @@ struct PetDressUpPanel: View {
         VStack(spacing: 0) {
             header
             Divider()
-            HStack(alignment: .top, spacing: 20) {
-                PetDressUpPreview(
-                    pet: pet,
-                    skin: skin,
-                    inventoryStore: inventoryStore
-                )
-                warehouse
+            VStack(spacing: 10) {
+                HStack(alignment: .top, spacing: 20) {
+                    PetDressUpPreview(
+                        pet: pet,
+                        skin: skin,
+                        inventoryStore: inventoryStore
+                    )
+                    .id(skin.id)
+                    warehouse
+                }
+                footer
             }
             .padding(.horizontal, 20)
             .padding(.vertical, 14)
@@ -46,6 +53,31 @@ struct PetDressUpPanel: View {
         }
         .frame(height: 46)
         .padding(.horizontal, 20)
+    }
+
+    private var footer: some View {
+        HStack(alignment: .bottom, spacing: 20) {
+            VStack(alignment: .leading, spacing: 3) {
+                Text("将装饰物拖入或拖出宠物窗口，即可穿戴或移除")
+                Text("在装饰物上用双指滑动或鼠标滚轮控制缩放")
+            }
+            .font(.caption)
+            .foregroundStyle(.secondary)
+
+            Spacer()
+
+            Button(action: useSkin) {
+                if isCurrentSkin {
+                    Label("使用中", systemImage: "checkmark")
+                } else if !isSkinUnlocked {
+                    Text("达到 Lv.\(skin.unlockLevel) 后可使用")
+                } else {
+                    Text("切换")
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(isCurrentSkin || !isSkinUnlocked)
+        }
     }
 
     private var warehouse: some View {
@@ -92,10 +124,13 @@ private struct PetDressUpPreview: View {
     private static let size = CGSize(width: 230, height: 230)
     private static let coordinateSpaceName = "pet-dress-up-preview"
     private static let artworkScale: CGFloat = 2.3
+    private static let scaleStep = 0.01
 
     let pet: PetDefinition
     let skin: PetSkinDefinition
     @ObservedObject var inventoryStore: PetInventoryStore
+
+    @State private var selectedCategory: PetDecorationCategory?
 
     var body: some View {
         ZStack {
@@ -112,11 +147,49 @@ private struct PetDressUpPreview: View {
         .overlay {
             RoundedRectangle(cornerRadius: 16)
                 .stroke(.separator, lineWidth: 1)
+                .allowsHitTesting(false)
         }
         .contentShape(RoundedRectangle(cornerRadius: 16))
         .dropDestination(for: String.self) { itemIDs, location in
             equipFirstDecoration(itemIDs, at: location)
         }
+        .overlay(alignment: .bottomLeading) {
+            scaleButtons
+                .padding(8)
+        }
+    }
+
+    private var decorations: [PetEquippedDecoration] {
+        inventoryStore.equippedDecorations(for: pet.id, skinID: skin.id)
+    }
+
+    private var selectedDecoration: PetEquippedDecoration? {
+        decorations.first { $0.category == selectedCategory } ?? decorations.first
+    }
+
+    private var scaleButtons: some View {
+        HStack(spacing: 4) {
+            Button {
+                guard let selectedDecoration else { return }
+                resizeDecoration(in: selectedDecoration.category, by: -Self.scaleStep)
+            } label: {
+                Label("缩小选中的装饰物", systemImage: "minus")
+            }
+            .disabled((selectedDecoration?.scale ?? PetEquippedDecoration.minimumScale)
+                <= PetEquippedDecoration.minimumScale)
+
+            Button {
+                guard let selectedDecoration else { return }
+                resizeDecoration(in: selectedDecoration.category, by: Self.scaleStep)
+            } label: {
+                Label("放大选中的装饰物", systemImage: "plus")
+            }
+            .disabled((selectedDecoration?.scale ?? PetEquippedDecoration.maximumScale)
+                >= PetEquippedDecoration.maximumScale)
+        }
+        .labelStyle(.iconOnly)
+        .buttonStyle(.bordered)
+        .controlSize(.small)
     }
 
     private var normalPetBaseScale: CGFloat {
@@ -141,11 +214,12 @@ private struct PetDressUpPreview: View {
 
     @ViewBuilder
     private var equippedDecorations: some View {
-        ForEach(inventoryStore.equippedDecorations(for: pet.id, skinID: skin.id)) { decoration in
+        ForEach(decorations) { decoration in
             if let item = ShopCatalog.petMenuItem(id: decoration.itemID) {
                 DraggableEquippedDecorationView(
                     decoration: decoration,
                     item: item,
+                    isSelected: decoration.category == selectedDecoration?.category,
                     containerSize: bodyContentSize,
                     renderedSideLength: PetDecorationRenderingMetrics.sideLength(
                         decorationScale: decoration.scale
@@ -153,6 +227,7 @@ private struct PetDressUpPreview: View {
                     dragBounds: CGRect(origin: .zero, size: Self.size),
                     gestureScale: normalPetBaseScale * Self.artworkScale,
                     coordinateSpaceName: Self.coordinateSpaceName,
+                    select: { selectedCategory = decoration.category },
                     move: { position in
                         inventoryStore.moveEquippedDecoration(
                             for: pet.id,
@@ -162,12 +237,7 @@ private struct PetDressUpPreview: View {
                         )
                     },
                     resize: { scaleChange in
-                        inventoryStore.resizeEquippedDecoration(
-                            for: pet.id,
-                            skinID: skin.id,
-                            category: decoration.category,
-                            by: scaleChange
-                        )
+                        resizeDecoration(in: decoration.category, by: scaleChange)
                     },
                     remove: {
                         inventoryStore.unequipDecoration(
@@ -181,6 +251,15 @@ private struct PetDressUpPreview: View {
         }
     }
 
+    private func resizeDecoration(in category: PetDecorationCategory, by scaleChange: Double) {
+        inventoryStore.resizeEquippedDecoration(
+            for: pet.id,
+            skinID: skin.id,
+            category: category,
+            by: scaleChange
+        )
+    }
+
     private func equipFirstDecoration(_ itemIDs: [String], at location: CGPoint) -> Bool {
         guard
             CGRect(origin: .zero, size: Self.size).contains(location),
@@ -189,7 +268,7 @@ private struct PetDressUpPreview: View {
             item.section == .decoration
         else { return false }
 
-        return inventoryStore.equipDecoration(
+        guard let decoration = inventoryStore.equipDecoration(
             item,
             for: pet.id,
             skinID: skin.id,
@@ -197,7 +276,10 @@ private struct PetDressUpPreview: View {
                 location: previewGeometry.bodyPoint(forPreviewPoint: location),
                 in: bodyContentSize
             )
-        ) != nil
+        ) else { return false }
+
+        selectedCategory = decoration.category
+        return true
     }
 }
 
@@ -283,13 +365,15 @@ struct PetDressUpPreviewGeometry {
 private struct DraggableEquippedDecorationView: View {
     let decoration: PetEquippedDecoration
     let item: PetShopItemDefinition
+    let isSelected: Bool
     let containerSize: CGSize
     let renderedSideLength: CGFloat
     let dragBounds: CGRect
     let gestureScale: CGFloat
     let coordinateSpaceName: String
+    let select: () -> Void
     let move: (PetDecorationPosition) -> Bool
-    let resize: (Double) -> Bool
+    let resize: (Double) -> Void
     let remove: () -> Bool
 
     @State private var dragOffset = CGSize.zero
@@ -303,10 +387,21 @@ private struct DraggableEquippedDecorationView: View {
             .background {
                 DecorationScrollWheelReader { scrollingDeltaY in
                     let scaleChange = min(max(scrollingDeltaY * 0.04, -0.12), 0.12)
-                    _ = resize(scaleChange)
+                    resize(scaleChange)
+                }
+            }
+            .overlay {
+                if isSelected {
+                    RoundedRectangle(cornerRadius: 4)
+                        .strokeBorder(Color.accentColor, lineWidth: 0.75)
+                        .allowsHitTesting(false)
                 }
             }
             .contentShape(Rectangle())
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel(item.name)
+            .accessibilityAddTraits(isSelected ? [.isButton, .isSelected] : .isButton)
+            .accessibilityAction { select() }
             .position(decoration.position.point(in: containerSize))
             .offset(dragOffset)
             .gesture(
@@ -315,6 +410,7 @@ private struct DraggableEquippedDecorationView: View {
                     coordinateSpace: .named(coordinateSpaceName)
                 )
                 .onChanged { value in
+                    if !isSelected { select() }
                     dragOffset = bodyOffset(for: value.translation)
                 }
                 .onEnded { value in
@@ -331,6 +427,7 @@ private struct DraggableEquippedDecorationView: View {
                     dragOffset = .zero
                 }
             )
+            .simultaneousGesture(TapGesture().onEnded { select() })
     }
 
     private func bodyOffset(for previewTranslation: CGSize) -> CGSize {

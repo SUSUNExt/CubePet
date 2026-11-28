@@ -82,6 +82,19 @@ final class PetCustomizationStore: ObservableObject {
             }
         }
 
+        if petID == PetCatalog.pig.id, skinID == "pig.classic" {
+            let legacyEating = PetVisualDefaults.legacyPigEatingState
+            var eating = resolved.configuration(for: .eating)
+            if eating.base == legacyEating.base {
+                let officialEating = official.configuration(for: .eating)
+                eating.base = officialEating.base
+                if eating.eyes == legacyEating.eyes {
+                    eating.eyes = officialEating.eyes
+                }
+                resolved.setConfiguration(eating, for: .eating)
+            }
+        }
+
         return resolved
     }
 

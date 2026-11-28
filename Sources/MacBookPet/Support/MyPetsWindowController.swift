@@ -5,16 +5,19 @@ import SwiftUI
 final class MyPetsWindowController {
     private let progressStore: PetProgressStore
     private let inventoryStore: PetInventoryStore
+    private let appearanceSettings: PetAppearanceSettings
     private let languageSettings: LanguageSettings
     private var window: NSWindow?
 
     init(
         progressStore: PetProgressStore,
         inventoryStore: PetInventoryStore,
+        appearanceSettings: PetAppearanceSettings,
         languageSettings: LanguageSettings
     ) {
         self.progressStore = progressStore
         self.inventoryStore = inventoryStore
+        self.appearanceSettings = appearanceSettings
         self.languageSettings = languageSettings
     }
 
@@ -22,6 +25,7 @@ final class MyPetsWindowController {
         let rootView = MyPetsView(
             progressStore: progressStore,
             inventoryStore: inventoryStore,
+            appearanceSettings: appearanceSettings,
             languageSettings: languageSettings
         )
         let hostingController = NSHostingController(rootView: rootView)

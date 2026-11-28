@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import SwiftUI
 
 @MainActor
 final class StatusItemController: NSObject, NSMenuDelegate {
@@ -1401,6 +1402,10 @@ final class StatusItemController: NSObject, NSMenuDelegate {
             }
             NSBezierPath(ovalIn: NSRect(x: 6.3, y: 8.5, width: 1.3, height: 1.5)).fill()
             NSBezierPath(ovalIn: NSRect(x: 10.4, y: 8.5, width: 1.3, height: 1.5)).fill()
+        case .pig:
+            let renderer = ImageRenderer(content: OfficialPetArtworkView(pet: pet, skin: skin))
+            NSGraphicsContext.current?.imageInterpolation = .high
+            renderer.nsImage?.draw(in: NSRect(origin: .zero, size: size))
         }
 
         image.unlockFocus()

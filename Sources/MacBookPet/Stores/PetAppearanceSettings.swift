@@ -56,13 +56,20 @@ final class PetAppearanceSettings: ObservableObject {
     @discardableResult
     @MainActor
     func selectSkin(id: String, progress: PetProgressStore) -> Bool {
+        selectSkin(id: id, for: selectedPetID, progress: progress)
+    }
+
+    @discardableResult
+    @MainActor
+    func selectSkin(id: String, for petID: String, progress: PetProgressStore) -> Bool {
         guard
-            let skin = selectedPet.skin(id: id),
+            progress.ownsPet(petID),
+            let skin = PetCatalog.pet(id: petID)?.skin(id: id),
             progress.ownsSkin(skin.id),
-            skin.isUnlocked(at: progress.level(for: selectedPetID))
+            skin.isUnlocked(at: progress.level(for: petID))
         else { return false }
 
-        saveSelection(petID: selectedPet.id, skinID: skin.id)
+        saveSelection(petID: petID, skinID: skin.id)
         return true
     }
 

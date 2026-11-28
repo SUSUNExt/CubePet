@@ -5,6 +5,7 @@ import SwiftUI
 final class PetMenuWindowController: NSObject, NSWindowDelegate {
     private let progressStore: PetProgressStore
     private let inventoryStore: PetInventoryStore
+    private let appearanceSettings: PetAppearanceSettings
     private let languageSettings: LanguageSettings
     private let useFood: (PetShopItemDefinition) -> Bool
     private var window: NSWindow?
@@ -12,11 +13,13 @@ final class PetMenuWindowController: NSObject, NSWindowDelegate {
     init(
         progressStore: PetProgressStore,
         inventoryStore: PetInventoryStore,
+        appearanceSettings: PetAppearanceSettings,
         languageSettings: LanguageSettings,
         useFood: @escaping (PetShopItemDefinition) -> Bool
     ) {
         self.progressStore = progressStore
         self.inventoryStore = inventoryStore
+        self.appearanceSettings = appearanceSettings
         self.languageSettings = languageSettings
         self.useFood = useFood
         super.init()
@@ -26,6 +29,7 @@ final class PetMenuWindowController: NSObject, NSWindowDelegate {
         let rootView = PetMenuView(
             progressStore: progressStore,
             inventoryStore: inventoryStore,
+            appearanceSettings: appearanceSettings,
             languageSettings: languageSettings,
             useFood: useFood
         )

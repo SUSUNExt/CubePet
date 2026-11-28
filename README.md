@@ -52,6 +52,10 @@ Developer ID Application certificate and notarize the resulting DMG.
 
 ## GitHub upload
 
+For each release, bump `APP_VERSION` in `script/build_and_run.sh` before
+packaging. Check that About CubePet, both DMG filenames, and the GitHub tag
+show the same version number.
+
 Commit the project source to the repository:
 
 - `Package.swift`

@@ -99,6 +99,7 @@ struct PetCustomizationSidebarView: View {
         case .cat: "pawprint.fill"
         case .dog: "dog.fill"
         case .cookie: "circle.fill"
+        case .pig: "pawprint.fill"
         }
     }
 

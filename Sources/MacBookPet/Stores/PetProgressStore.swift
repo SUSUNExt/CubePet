@@ -35,15 +35,12 @@ final class PetProgressStore: ObservableObject {
         rewardedRuntime = defaults.double(forKey: Self.rewardedRuntimeKey)
         experienceByPet = Self.decodeDictionary(defaults.data(forKey: Self.experienceKey))
         pendingFoodByToken = Self.decodeStringDictionary(defaults.data(forKey: Self.pendingFoodKey))
-        if let persistedPetIDs = defaults.stringArray(forKey: Self.ownedPetsKey) {
-            ownedPetIDs = Set(persistedPetIDs)
-        } else {
-            ownedPetIDs = Set(PetCatalog.pets.filter { $0.price == 0 }.map(\.id))
-        }
+        ownedPetIDs = Set(defaults.stringArray(forKey: Self.ownedPetsKey) ?? [])
         ownedSkinIDs = Set(defaults.stringArray(forKey: Self.ownedSkinsKey) ?? [])
 
-        // Existing selections remain owned even when they predate persisted
-        // shop data. Paid pets added later stay locked for new users.
+        // Newly shipped free pets are also available to existing profiles.
+        ownedPetIDs.formUnion(PetCatalog.pets.filter { $0.price == 0 }.map(\.id))
+        // Existing selections remain owned when they predate persisted shop data.
         ownedPetIDs.insert(selectedPetID)
         ownedSkinIDs.insert(selectedSkinID)
         for pet in PetCatalog.pets where ownedPetIDs.contains(pet.id) {

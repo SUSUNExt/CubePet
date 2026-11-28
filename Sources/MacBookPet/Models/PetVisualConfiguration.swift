@@ -475,6 +475,8 @@ enum PetVisualDefaults {
             return dog(skinID: skinID)
         case PetCatalog.cookie.id:
             return cookie
+        case PetCatalog.pig.id:
+            return pig
         default:
             return cube
         }
@@ -517,6 +519,63 @@ enum PetVisualDefaults {
             rightEyeOffsetY: 0.5
         )
     )
+
+    static let pig = PetVisualConfiguration(
+        states: [
+            .normal: PetStateVisualConfiguration(
+                base: .bundledAsset(name: "PigPet"),
+                eyes: PetEyeModuleConfiguration(
+                    kind: .catDefault,
+                    center: NormalizedVisualPoint(x: 0.48824542297979795, y: 0.3055871212121212),
+                    scale: 0.9792114825581395,
+                    spacing: -0.12293198529411775,
+                    colorMode: .brown,
+                    outerEyeScale: 0.770286075367647,
+                    pupilScale: 0.7664929917279413,
+                    pupilSpacing: -0.5948988970588234,
+                    pupilGazeScale: 0.3
+                ),
+                baseOffset: .zero
+            ),
+            .happy: pigExpressionState(.happy, scale: 0.5757321947674419),
+            .scared: pigExpressionState(.scared, scale: 0.5346257267441861),
+            .sleeping: pigExpressionState(
+                .sleeping,
+                scale: 0.5590170784883721,
+                center: NormalizedVisualPoint(x: 0.49152035984848486, y: 0.30586332070707073)
+            ),
+            .eating: pigExpressionState(
+                .eating,
+                scale: 0.56,
+                base: .bundledAsset(name: "PigPetEating")
+            ),
+            .hungry: pigExpressionState(.hungry, scale: 0.5)
+        ]
+    )
+
+    // The editor previously saved this default along with changes to other states.
+    static let legacyPigEatingState = pigExpressionState(.eating, scale: 0.77)
+
+    private static func pigExpressionState(
+        _ kind: PetEyeModuleKind,
+        scale: Double,
+        center: NormalizedVisualPoint = NormalizedVisualPoint(x: 0.493, y: 0.325),
+        base: PetBaseVisualSource = .bundledAsset(name: "PigPet")
+    ) -> PetStateVisualConfiguration {
+        PetStateVisualConfiguration(
+            base: base,
+            eyes: PetEyeModuleConfiguration(
+                kind: kind,
+                center: center,
+                scale: scale,
+                spacing: 10,
+                colorMode: .brown,
+                outerEyeScale: 0.83,
+                pupilScale: 0.92,
+                pupilGazeScale: 0.3
+            )
+        )
+    }
 
     static let cookie = PetVisualConfiguration(
         states: [

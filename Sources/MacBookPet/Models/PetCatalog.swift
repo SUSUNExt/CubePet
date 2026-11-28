@@ -20,6 +20,7 @@ enum PetSkinName {
     case shibaClassic
     case beagle
     case cookieClassic
+    case pigClassic
 }
 
 enum PetName {
@@ -28,6 +29,7 @@ enum PetName {
     case cat
     case dog
     case cookie
+    case pig
 }
 
 enum PetVisualKind {
@@ -36,6 +38,7 @@ enum PetVisualKind {
     case cat
     case dog
     case cookie
+    case pig
 }
 
 enum CubeSkinStyle: Equatable {
@@ -264,7 +267,23 @@ enum PetCatalog {
         ]
     )
 
-    static let pets = [cube, frog, cat, dog, cookie]
+    static let pig = PetDefinition(
+        id: "pig",
+        name: .pig,
+        visualKind: .pig,
+        price: 0,
+        skins: [
+            PetSkinDefinition(
+                id: "pig.classic",
+                name: .pigClassic,
+                color: NSColor(srgbRed: 0.93, green: 0.63, blue: 0.66, alpha: 1),
+                unlockLevel: 1,
+                price: 0
+            )
+        ]
+    )
+
+    static let pets = [cube, frog, cat, dog, cookie, pig]
 
     static func pet(id: String) -> PetDefinition? {
         pets.first { $0.id == id }

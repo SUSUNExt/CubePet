@@ -10,13 +10,12 @@ final class AppUpdateAvailability: ObservableObject {
 
     @Published private(set) var isUpdateAvailable = false
 
-    private let currentVersion: String
+    private let currentVersion: String?
     private var dailyCheckTimer: Timer?
 
     init(currentVersion: String? = nil) {
         self.currentVersion = currentVersion
             ?? (Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String)
-            ?? "1.0.0"
     }
 
     func startCheckingForUpdates() {
@@ -25,6 +24,7 @@ final class AppUpdateAvailability: ObservableObject {
     }
 
     func checkForUpdate() {
+        guard let currentVersion else { return }
         Task { [weak self] in
             guard let self else { return }
 

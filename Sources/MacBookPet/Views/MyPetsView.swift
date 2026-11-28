@@ -3,9 +3,11 @@ import SwiftUI
 
 struct MyPetsView: View {
     static let thumbnailMaxPixelSize = 320
+    private static let decorationPanelHeight: CGFloat = 356
 
     @ObservedObject var progressStore: PetProgressStore
     @ObservedObject var inventoryStore: PetInventoryStore
+    @ObservedObject var appearanceSettings: PetAppearanceSettings
     @ObservedObject var languageSettings: LanguageSettings
 
     @State private var selectedPetSkinID: String?
@@ -62,7 +64,7 @@ struct MyPetsView: View {
                 }
                 .padding(.horizontal, 22)
                 .padding(.top, 22)
-                .padding(.bottom, isDecorationPanelPresented ? 342 : 22)
+                .padding(.bottom, 22 + (isDecorationPanelPresented ? Self.decorationPanelHeight : 0))
             }
 
             if isDecorationPanelPresented {
@@ -91,10 +93,16 @@ struct MyPetsView: View {
                 pet: pet,
                 skin: skin,
                 inventoryStore: inventoryStore,
+                isCurrentSkin: appearanceSettings.selectedPetID == pet.id
+                    && appearanceSettings.selectedSkinID == skin.id,
+                isSkinUnlocked: skin.isUnlocked(at: progressStore.level(for: pet.id)),
+                useSkin: {
+                    appearanceSettings.selectSkin(id: skin.id, for: pet.id, progress: progressStore)
+                },
                 dismiss: dismissDecorationPanel
             )
             .frame(maxWidth: .infinity)
-            .frame(height: 320)
+            .frame(height: Self.decorationPanelHeight)
             .transition(.move(edge: .bottom))
         }
     }
@@ -251,6 +259,7 @@ struct OfficialPetArtworkView<Accessory: View>: View {
     var body: some View {
         ZStack {
             officialBody
+                .accessibilityHidden(true)
             accessory
         }
             .frame(width: PetMetrics.bodyContentSize, height: PetMetrics.bodyContentSize)
@@ -264,7 +273,6 @@ struct OfficialPetArtworkView<Accessory: View>: View {
                 height: OfficialPetArtworkMetrics.frameSize.height,
                 alignment: .bottom
             )
-            .accessibilityHidden(true)
     }
 
     @ViewBuilder
@@ -319,6 +327,10 @@ struct OfficialPetArtworkView<Accessory: View>: View {
                     .scaledToFit()
                     .foregroundStyle(.brown)
                     .padding(12)
+            case .pig:
+                Image(systemName: "photo")
+                    .font(.system(size: 24))
+                    .foregroundStyle(.secondary)
             }
         }
     }

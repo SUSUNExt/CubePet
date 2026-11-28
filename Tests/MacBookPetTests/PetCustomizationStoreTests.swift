@@ -730,6 +730,8 @@ final class PetCustomizationStoreTests: XCTestCase {
         XCTAssertTrue(store.ownsPet(PetCatalog.cat.id))
         XCTAssertTrue(store.ownsPet(PetCatalog.dog.id))
         XCTAssertTrue(store.ownsPet(PetCatalog.cookie.id))
+        XCTAssertTrue(store.ownsPet(PetCatalog.pig.id))
+        XCTAssertTrue(store.ownsSkin("pig.classic"))
         XCTAssertFalse(store.ownsSkin("frog.classic"))
         XCTAssertTrue(store.ownsSkin("cat.classic"))
         XCTAssertTrue(store.ownsSkin("cat.yellow"))
@@ -742,6 +744,28 @@ final class PetCustomizationStoreTests: XCTestCase {
                 .filter { $0.id != "cat.classic" && $0.id != "cat.yellow" }
                 .allSatisfy { $0.price > 0 }
         )
+    }
+
+    @MainActor
+    func testNewFreePetIsAvailableInAnExistingProfile() throws {
+        let suiteName = "PetProgressStoreTests.\(UUID().uuidString)"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: suiteName))
+        defer { defaults.removePersistentDomain(forName: suiteName) }
+        defaults.set(["cube", "cat", "dog", "cookie"], forKey: "MacBookPet.ownedPets")
+        defaults.set(["cat.grayTabby"], forKey: "MacBookPet.ownedSkins")
+
+        let store = PetProgressStore(
+            currentRuntime: 0,
+            selectedPetID: "cube",
+            selectedSkinID: "cube.classic",
+            defaults: defaults
+        )
+
+        XCTAssertTrue(store.ownsPet("pig"))
+        XCTAssertTrue(store.ownsSkin("pig.classic"))
+        XCTAssertTrue(store.ownsSkin("cat.grayTabby"))
+        XCTAssertFalse(store.ownsPet("frog"))
+        XCTAssertFalse(store.ownsSkin("frog.classic"))
     }
 
     func testYellowCatOfficialDefaultsUseBakedStateArtwork() {
@@ -820,6 +844,37 @@ final class PetCustomizationStoreTests: XCTestCase {
         )
         XCTAssertEqual(restored.configuration(for: .normal).base, .bundledAsset(name: "ShibaPet"))
         XCTAssertTrue(restored.resolvedBottomPetEnabled)
+    }
+
+    @MainActor
+    func testLegacyPigEatingOverrideUsesNewArtworkAndKeepsCustomEyes() throws {
+        let temporaryRoot = FileManager.default.temporaryDirectory
+            .appendingPathComponent(UUID().uuidString, isDirectory: true)
+        defer { try? FileManager.default.removeItem(at: temporaryRoot) }
+
+        let store = PetCustomizationStore(customRootURL: temporaryRoot)
+        let petID = PetCatalog.pig.id
+        let skinID = PetCatalog.pig.skins[0].id
+        let officialEating = PetVisualDefaults.pig.configuration(for: .eating)
+        XCTAssertEqual(officialEating.base, .bundledAsset(name: "PigPetEating"))
+
+        var legacyEating = PetVisualDefaults.legacyPigEatingState
+        var override = PetVisualConfiguration(states: [.eating: legacyEating])
+        try store.saveVisualOverride(override, petID: petID, skinID: skinID)
+        XCTAssertEqual(
+            store.resolvedVisualConfiguration(petID: petID, skinID: skinID)
+                .configuration(for: .eating),
+            officialEating
+        )
+
+        legacyEating.eyes?.scale = 0.65
+        override.setConfiguration(legacyEating, for: .eating)
+        try store.saveVisualOverride(override, petID: petID, skinID: skinID)
+
+        let resolved = store.resolvedVisualConfiguration(petID: petID, skinID: skinID)
+            .configuration(for: .eating)
+        XCTAssertEqual(resolved.base, officialEating.base)
+        XCTAssertEqual(resolved.eyes, legacyEating.eyes)
     }
 
     func testBeagleOfficialDefaultsMatchApprovedCustomPetLayout() throws {

@@ -50,8 +50,8 @@ final class PetInventoryStoreTests: XCTestCase {
                 .allSatisfy { $0.price == 30 }
         )
         XCTAssertEqual(PetShopSection.allCases.map(\.title), ["装饰", "食物", "宠物"])
-        XCTAssertEqual(PetCatalog.pets.count, 5)
-        XCTAssertEqual(PetCatalog.pets.flatMap(\.skins).count, 19)
+        XCTAssertEqual(PetCatalog.pets.count, 6)
+        XCTAssertEqual(PetCatalog.pets.flatMap(\.skins).count, 20)
     }
 
     @MainActor

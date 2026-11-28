@@ -36,9 +36,11 @@ struct AboutCubePetView: View {
 
             Spacer(minLength: 8)
 
-            Text(versionText)
-                .font(.footnote)
-                .foregroundStyle(.secondary)
+            if let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String {
+                Text("\(languageSettings.text(.version)) \(version)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
 
             Link(destination: Self.downloadURL) {
                 Label(languageSettings.text(.download), systemImage: "arrow.down.circle")
@@ -51,10 +53,5 @@ struct AboutCubePetView: View {
         .padding(.top, 26)
         .frame(width: 400, height: 410)
         .background(Color(nsColor: .windowBackgroundColor))
-    }
-
-    private var versionText: String {
-        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "1.0.0"
-        return "\(languageSettings.text(.version)) \(version)"
     }
 }

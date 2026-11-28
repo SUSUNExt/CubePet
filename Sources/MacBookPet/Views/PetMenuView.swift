@@ -9,6 +9,7 @@ private enum PetMenuPage {
 struct PetMenuView: View {
     @ObservedObject var progressStore: PetProgressStore
     @ObservedObject var inventoryStore: PetInventoryStore
+    let appearanceSettings: PetAppearanceSettings
     @ObservedObject var languageSettings: LanguageSettings
     let useFood: (PetShopItemDefinition) -> Bool
 
@@ -99,6 +100,7 @@ struct PetMenuView: View {
             MyPetsView(
                 progressStore: progressStore,
                 inventoryStore: inventoryStore,
+                appearanceSettings: appearanceSettings,
                 languageSettings: languageSettings
             )
         } else {

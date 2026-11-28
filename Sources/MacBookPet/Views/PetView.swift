@@ -226,6 +226,10 @@ struct PetView: View {
                     .scaledToFit()
                     .foregroundStyle(.brown)
                     .padding(12)
+            case .pig:
+                Image(systemName: "photo")
+                    .font(.system(size: 24))
+                    .foregroundStyle(.secondary)
                 }
             }
 
@@ -397,6 +401,8 @@ struct PetView: View {
             }
         case .dog:
             return 10.8
+        case .pig:
+            return 8
         }
     }
 
