@@ -1,4 +1,21 @@
-# MacBookPet
+# CubePet
+
+## 下载 CubePet / Downloads
+
+Windows 和 macOS 版在同一个仓库发布，各自使用独立版本号。
+
+| 系统 | 电脑类型 | 下载 |
+| --- | --- | --- |
+| macOS | Apple 芯片（M 系列） | [macOS 1.0.0 · Apple Silicon DMG](https://github.com/SUSUNExt/CubePet/releases/download/v1.0.0/CubePet-1.0.0-arm64.dmg) |
+| macOS | Intel 芯片 | [macOS 1.0.0 · Intel DMG](https://github.com/SUSUNExt/CubePet/releases/download/v1.0.0/CubePet-1.0.0-x86_64.dmg) |
+| Windows | Intel 或 AMD，64 位 Windows | [Windows 0.2.1 预览版 · x64 ZIP](https://github.com/SUSUNExt/CubePet/releases/download/windows-v0.2.1/CubePet-Windows-0.2.1-x64.zip) |
+| Windows | 高通骁龙等 ARM64 Windows 设备 | [Windows 0.2.1 预览版 · ARM64 ZIP](https://github.com/SUSUNExt/CubePet/releases/download/windows-v0.2.1/CubePet-Windows-0.2.1-arm64.zip) |
+
+Mac 用户打开 DMG，将 CubePet 拖到「应用程序」。Windows 用户完整解压 ZIP，双击 `CubePet.exe`。
+
+[macOS 版本更新](https://github.com/SUSUNExt/CubePet/releases/latest) · [Windows 0.2.1 发布说明](https://github.com/SUSUNExt/CubePet/releases/tag/windows-v0.2.1)
+
+## macOS 项目说明
 
 A tiny native macOS desktop pet prototype.
 
