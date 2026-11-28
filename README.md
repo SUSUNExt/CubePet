@@ -2,7 +2,7 @@
 
 ## 下载 CubePet / Downloads
 
-Windows 和 macOS 版在同一个仓库发布，各自使用独立版本号。
+CubePet 的 Windows 版与 macOS 存在些许差异且体验上没有macOS效果好，以后会继续更新...
 
 | 系统 | 电脑类型 | 下载 |
 | --- | --- | --- |
